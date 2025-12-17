@@ -47,7 +47,7 @@
     "geist": "latest",
     "input-otp": "1.4.1",
     "lucide-react": "^0.454.0",
-    "next": "15.2.4",
+    "next": "15.2.8",
     "next-themes": "latest",
     "react": "^18",
     "react-day-picker": "9.8.0",
@@ -61,7 +61,7 @@
     "vaul": "^0.9.9",
     "zod": "3.25.67",
     "nodemailer": "^6.9.4"
-    },
+  },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.9",
     "@types/node": "^22",
