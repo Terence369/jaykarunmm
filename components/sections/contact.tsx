@@ -13,74 +13,57 @@ export function Contact() {
   const [loading, setLoading] = useState(false)
   const [status, setStatus] = useState<null | { ok: boolean; message: string }>(null)
 
-  async function handleSubmit(e: React.FormEvent) {
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setStatus(null)
     setLoading(true)
 
-    const payload = {
-      firstName,
-      lastName,
-      email,
-      subject,
-      message,
-      // include combined name for the backend
-      name: `${firstName} ${lastName}`.trim(),
-    }
-
-    // Use relative URL to work across preview and production domains
-    const url = '/api/contact'
-
     try {
-      console.log('Submitting contact request to:', url)
-      console.log('Contact payload preview:', {
-        name: payload.name,
-        email: payload.email,
-        message: payload.message ? `${String(payload.message).slice(0, 80)}...` : payload.message,
-      })
+      // Format message with all form details
+      const formattedMessage = `*Contact Form Submission*\n\n` +
+        `*First Name:* ${firstName}\n` +
+        `*Last Name:* ${lastName}\n` +
+        `*Email:* ${email}\n` +
+        `*Subject:* ${subject}\n\n` +
+        `*Message:*\n${message}`
 
-      const { fetchWithTimeout, FetchError } = await import("@/lib/fetcher")
+      // WhatsApp number (without spaces or special chars, with country code)
+      const phoneNumber = "919947075665"
 
-      const res = await fetchWithTimeout(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-        timeout: 20000,
-        retries: 2,
-        retryDelay: 500,
-      } as any)
+      // Encode message for URL
+      const encodedMessage = encodeURIComponent(formattedMessage)
 
-      if (res.ok) {
-        console.log('Contact request succeeded with status', res.status)
-        setStatus({ ok: true, message: "✅ Message sent successfully!" })
-        setFirstName("")
-        setLastName("")
-        setEmail("")
-        setSubject("")
-        setMessage("")
+      // Create WhatsApp links
+      const webLink = `https://web.whatsapp.com/send?phone=${phoneNumber}&text=${encodedMessage}`
+      const appLink = `whatsapp://send?phone=${phoneNumber}&text=${encodedMessage}`
+
+      // Detect if user is on mobile
+      const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
+
+      // Open appropriate WhatsApp version
+      if (isMobile) {
+        // Try to open app first on mobile, fallback to web if not installed
+        const appWindow = window.open(appLink, "_blank")
+        // Fallback to web version after 1 second if app didn't open
+        setTimeout(() => {
+          if (!appWindow || appWindow.closed === false) {
+            window.open(webLink, "_blank")
+          }
+        }, 1000)
       } else {
-        // should be handled by fetchWithTimeout, but keep safe fallback
-        let bodyText = ''
-        try {
-          bodyText = await res.text()
-          console.error('Contact request failed', res.status, bodyText)
-        } catch (readErr) {
-          console.error('Failed to read error body from /api/contact', readErr)
-        }
-        setStatus({ ok: false, message: `❌ Failed to send message. (${res.status}) Please try again.` })
+        // Open web version on desktop
+        window.open(webLink, "_blank")
       }
+
+      // Clear form after success
+      setFirstName("")
+      setLastName("")
+      setEmail("")
+      setSubject("")
+      setMessage("")
     } catch (err) {
-      console.error('Network error sending contact request:', err)
-      // improved error UX
-      if (err && (err as any).name === 'AbortError') {
-        setStatus({ ok: false, message: '❌ Request timed out. Please try again.' })
-      } else if (err && (err as any).name === 'FetchError') {
-        const ferr = err as any
-        console.error('FetchError details:', ferr.details)
-        setStatus({ ok: false, message: `❌ Failed to send message. ${ferr.message}` })
-      } else {
-        setStatus({ ok: false, message: '❌ Failed to send message. Network error.' })
-      }
+      console.error('Error opening WhatsApp:', err)
+      setStatus({ ok: false, message: "❌ Failed to open WhatsApp. Please try again." })
     } finally {
       setLoading(false)
     }
@@ -191,7 +174,7 @@ export function Contact() {
           <img
             src="https://cdn.builder.io/api/v1/image/assets%2F790f35fadef64566860a9626adb0c749%2F3a01ecc328e74b509b3f9d4d6b74e28d"
             alt="Abstract painting close up"
-            className="w-full h-72 md:h-full object-cover rounded-md bg-muted"
+            className="w-full h-auto md:h-full object-contain rounded-md bg-muted"
           />
         </div>
       </div>
