@@ -55,7 +55,6 @@ export function Contact() {
         window.open(webLink, "_blank")
       }
 
-      setStatus({ ok: true, message: "✅ Opening WhatsApp..." })
       // Clear form after success
       setFirstName("")
       setLastName("")
