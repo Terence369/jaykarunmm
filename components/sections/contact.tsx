@@ -174,7 +174,7 @@ export function Contact() {
           <img
             src="https://cdn.builder.io/api/v1/image/assets%2F790f35fadef64566860a9626adb0c749%2F3a01ecc328e74b509b3f9d4d6b74e28d"
             alt="Abstract painting close up"
-            className="w-full h-72 md:h-full object-cover rounded-md bg-muted"
+            className="w-full h-auto md:h-full object-contain rounded-md bg-muted"
           />
         </div>
       </div>
